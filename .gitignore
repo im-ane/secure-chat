@@ -1,0 +1,33 @@
+# Environnement virtuel
+venv/
+env/
+
+# Base de données
+*.db
+*.sqlite3
+
+# Clés privées et certificats — JAMAIS sur GitHub
+keys/
+ca/
+*.pem
+*.key
+
+# Logs
+*.log
+
+# Variables d'environnement
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

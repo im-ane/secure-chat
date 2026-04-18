@@ -1,0 +1,48 @@
+
+curl -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VybmFtZSIsImV4cCI6MTc3NDY4Mjg3NSwiaWF0IjoxNzc0NjgxMDc1fQ.W4q3xBavbeUx0RJ7lV7T7weElkQyy9ol08PkxrRewa4" \
+http://127.0.0.1:8000/auth/protected
+###v.1 db test
+curl -X POST "http://127.0.0.1:8000/auth/login" \
+-H "Content-Type: application/json" \
+-d '{"username":"username","password":"my_pass123"}'
+###v.2 db test
+(venv) hp@DESKTOP-3HNBOB4:~/projects/secure-chat$ curl -X POST "http://localhost:8000/auth/login" \
+  -H "Content-Type: application/json" \
+  -d '{"username": "alice", "password": "1234"}'
+{"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsImV4cCI6MTc3NjQwODE3OCwiaWF0IjoxNzc2NDA2Mzc4fQ.JT6nakhX1zvoZML4s8d8cR_hA_WpFZTnwrYM18t17p8"}
+---------------------------test 1----------------------------
+# 1. Login et sauvegarder le token dans une variablee variable
+TOKEN=$(curl -s -X POST "http://localhost:8000/auth/login" \
+  -H "Content-Type: application/json" \
+  -d '{"username": "alice", "password": "1234"}' \
+  | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])")
+
+echo $TOKEN
+
+ # 2. Révoquer Bob avec le token complet
+curl -X POST "http://localhost:8000/certificates/revoke/bob" \
+  -H "Authorization: Bearer $TOKEN"
+
+curl http://localhost:8000/certificates/crl/list
+resultat:---------------->{"crl":[{"username":"bob","serial_number":"371177524335471209839352910453705717147345119943","revoked_at":"2026-04-18 01:54:21.399383"}]}
+ 
+ --------------------test2--------------------------
+ curl http://localhost:8000/certificates/iman --------->{"detail":"Certificat introuvable"} iman is !user
+ 
+ -----------------test3---------------------------------------
+acces sans token curl -X POST "http://localhost:8000/certificates/revoke/bob"--------------------->{"detail":"Not authenticated"}
+
+-------------------------------test4-------------------------
+acces token faux curl -X POST "http://localhost:8000/certificates/revoke/bob" \
+  -H "Authorization: Bearer tokenbidon123" -----------------> 
+{"detail":"Not enough segments"} *
+
+------------------------------test5--------------------
+curl -X POST "http://localhost:8000/auth/login" \
+  -H "Content-Type: application/json" \
+  -d '{"username": "alice", "password": "0000"}'--------------------->{"detail":"Invalid credentials"}
+--------------test6-------------------
+userexist...
+creativite:
+----------1----------------
+security.log:trace tous les événements
